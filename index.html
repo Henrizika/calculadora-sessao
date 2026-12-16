@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de preço da sessão</title>
+<meta name="claude:search" content="Calculadora que estima o preço de uma sessão de atendimento a partir de custos mensais, imposto, renda desejada, agenda semanal e taxa de faltas. A pessoa preenche os campos e vê o custo por sessão, o preço mínimo e o preço ideal, além de uma simulação com o valor que já cobra. Visual em creme, oliva e dourado com o logotipo e o selo circular da marca, com títulos em serifa e o resultado principal num bloco rosé claro; também chamada de calculadora de precificação ou de honorários.">
+<style>
+@font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-wght-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Raleway";src:url(fonts/raleway-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Raleway";src:url(fonts/raleway-latin-wght-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+</style>
+<style>
+/* Paleta: #3c3c20 oliva escuro · #66613d oliva · #8f7d4d oliva dourado · #ad9454 dourado · #c3b2aa rosé · #c9c4b2 areia · #f5f2e8 creme · #ffffff branco */
+:root,:root[data-theme=dark]{color-scheme:light;--olive:#3c3c20;--olive2:#66613d;--olive3:#8f7d4d;--gold:#ad9454;--rose:#c3b2aa;--sand:#c9c4b2;--cream:#f5f2e8;
+--bg:#f5f2e8;--ink:#3c3c20;--mut:#66613d;--line:#c9c4b2;--card:#ffffff;--field:#ffffff;--mist:#f5f2e8;--hero:#c3b2aa;--err:#9a4a3a}
+*{box-sizing:border-box;min-width:0}
+html{background:#f5f2e8}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Raleway,system-ui,sans-serif;overflow-x:clip}
+input,button,select,textarea{font-family:inherit}
+body,.big,input{font-variant-numeric:lining-nums}
+input::placeholder{font-family:Raleway,sans-serif}
+h1,h2,.big{font-family:"Playfair Display",Georgia,serif;font-weight:500;line-height:1.05}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;min-height:76px}
+.logo{height:40px;width:auto;display:block}
+header.wrap{position:relative;padding-top:44px;padding-bottom:36px}
+header p,header h1{position:relative;max-width:calc(100% - 170px)}
+.selo{position:absolute;right:20px;top:28px;width:130px;height:auto;opacity:.9}
+@media(max-width:600px){.selo{width:84px;top:24px;opacity:.5}header h1{max-width:calc(100% - 96px)}header p{max-width:none}.logo{height:32px}.topbar .wrap{min-height:64px}}
+header h1{font-size:clamp(32px,5vw,50px);margin:0 0 12px}
+header h1 em{color:var(--gold);font-style:italic}
+header p{margin:0;color:var(--mut);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:48px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
+fieldset:last-child{margin-bottom:0}
+legend{display:block;width:100%;float:left;font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:500;line-height:1.2;padding:0 0 12px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+legend+*{clear:both}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#agenda{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fields>div{display:flex;flex-direction:column;justify-content:flex-end}
+@media(max-width:520px){.fields,#agenda{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:5px}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;min-height:46px}
+.in:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.in span{color:var(--mut);font-size:14px;flex:none}
+.in span:first-child{width:22px}
+.in input:first-child{padding-left:28px}
+.in input{flex:1;border:0;background:none;color:var(--ink);font:500 16px Raleway,sans-serif;font-family:inherit;padding:10px 6px;outline:0;width:100%}
+.in[aria-invalid] {border-color:var(--err)}
+.err{color:var(--err);font-size:13px;margin-top:3px}
+.err:empty{display:none}
+.hint{font-size:13px;color:var(--mut);margin:12px 0 0}
+</style>
+<div class="topbar"><div class="wrap"><img class="logo" src="logo.png" alt="Manu Candido, psicóloga clínica"></div></div>
+<header class="wrap">
+  <img class="selo" src="selo.png" alt="" aria-hidden="true">
+  <h1>Quanto deve custar <em>a sua sessão</em></h1>
+  <p>Some custos, imposto, faltas e a renda que você quer. O resultado muda enquanto você digita.</p>
+</header>
+<main class="wrap grid">
+<form id="calc" novalidate>
+  <fieldset><legend>Custos mensais</legend><div class="fields" id="custos"></div></fieldset>
+  <fieldset><legend>Imposto e meta</legend><div class="fields" id="meta"></div>
+    <p class="hint">Imposto como pessoa física (carnê-leão) costuma ser bem maior que no Simples. Confirme com seu contador.</p></fieldset>
+  <fieldset><legend>Agenda</legend><div class="fields" id="agenda"></div></fieldset>
+</form>
+
+<style>
+.res{position:sticky;top:20px;display:grid;gap:16px}
+@media(max-width:860px){.res{position:static}}
+.hero{position:relative;overflow:hidden;background:var(--hero);color:var(--olive);border-radius:14px;padding:20px;box-shadow:inset 0 4px 0 var(--gold)}
+.hero>*{position:relative}
+.hero::after{content:"";position:absolute;right:-18px;bottom:-22px;width:190px;aspect-ratio:400/225;background:url(mc.png) center/contain no-repeat;opacity:.13;pointer-events:none}
+.hero small{display:block;font-size:15px;color:var(--olive)}
+.hero .big{color:var(--olive)}
+.big{font-size:clamp(44px,8vw,72px);margin:6px 0 2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.card .big{font-size:36px;color:var(--olive3)}
+.card p{margin:0;color:var(--mut);font-size:14px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+.bar{height:10px;border-radius:6px;background:var(--mist);overflow:hidden;display:flex;margin-top:10px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#atualOut{margin:10px 0 0;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin:0}
+</style>
+<aside class="res" aria-live="polite">
+  <div class="hero">
+    <small>Para a sua meta, a sessão deveria custar</small>
+    <div class="big" id="ideal">—</div>
+    <small id="idealSub"></small>
+  </div>
+  <div class="row">
+    <div class="card"><p>Cada sessão te custa</p><div class="big" id="custo">—</div><p>antes de você ganhar algo</p></div>
+    <div class="card"><p>Preço mínimo</p><div class="big" id="minimo">—</div><p>abaixo disso você paga para trabalhar</p></div>
+  </div>
+  <div class="card">
+    <p>Para onde vai o valor ideal</p>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="leg"></div>
+  </div>
+  <div class="card">
+    <label for="atual">Quanto você cobra hoje? (opcional)</label>
+    <div class="in"><span>R$</span><input id="atual" name="atual" inputmode="decimal" placeholder="Ex.: 120"></div>
+    <p id="atualOut"></p>
+  </div>
+  <p class="note">Estimativa para planejar a precificação, não promessa de renda. Valores iniciais são de exemplo.</p>
+</aside>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:8px;padding:28px 0 36px}
+footer .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+footer img{height:28px;width:auto}
+footer p{margin:0;font-size:13px;color:var(--mut)}
+</style>
+<footer><div class="wrap"><img src="mc.png" alt="" aria-hidden="true"><p>Manu Candido · Psicóloga clínica</p></div></footer>
+
+<script>
+{
+const grupos = {
+  custos: [["aluguel","Aluguel ou sublocação de sala","R$",800],["supervisao","Supervisão","R$",400],["terapia","Terapia pessoal","R$",500],["cursos","Cursos e formação por mês","R$",300],["plataforma","Plataforma, agenda, contador e conselho","R$",250],["outros","Outros","R$",0]],
+  meta: [["imposto","Imposto sobre o que você recebe","%",15],["metaLiq","Quanto quer ganhar por mês, líquido","R$",6000]],
+  agenda: [["sessoes","Sessões por semana","",20],["semanas","Semanas de trabalho por ano","",46],["faltas","Faltas sem cobrança","%",10]]
+};
+const pre = u => u === "R$" ? "<span>R$</span>" : "";
+const pos = u => u === "%" ? "<span>%</span>" : "";
+for (const [g, lista] of Object.entries(grupos))
+  document.getElementById(g).innerHTML = lista.map(([id, rot, u, v]) =>
+    `<div><label for="${id}">${rot}</label><div class="in" id="w-${id}">${pre(u)}<input id="${id}" name="${id}" inputmode="decimal" value="${v}">${pos(u)}</div><div class="err" id="e-${id}"></div></div>`).join("");
+
+const $ = id => document.getElementById(id);
+// Aceita "1.200,50", "1200,5", "1200.5", "R$ 800". Vazio = null, inválido = NaN
+function numero(t) {
+  t = String(t || "").replace(/[R$\s%]/g, "");
+  if (!t) return null;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return /^-?\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN;
+}
+const reais = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const arred5 = v => Math.ceil(v / 5) * 5;
+
+let ultima = null;
+function campo(id, erros, padrao) {
+  const v = numero($(id).value);
+  let msg = "";
+  if (v === null && padrao === undefined) msg = "Preencha este campo.";
+  else if (Number.isNaN(v)) msg = "Use só números, ex.: 800 ou 1.200,50.";
+  else if (v < 0) msg = "Não pode ser negativo.";
+  if (msg) erros[id] = msg;
+  return msg ? 0 : (v === null ? padrao : v);
+}
+function calcula() {
+  const erros = {};
+  const custos = grupos.custos.reduce((s, [id]) => s + campo(id, erros, 0), 0);
+  const imposto = campo("imposto", erros);
+  const meta = campo("metaLiq", erros, 0);
+  const sessoes = campo("sessoes", erros);
+  const semanas = campo("semanas", erros);
+  const faltas = campo("faltas", erros, 0);
+  if (!erros.imposto && imposto >= 100) erros.imposto = "Precisa ser menor que 100%.";
+  if (!erros.semanas && semanas > 52) erros.semanas = "O ano tem 52 semanas.";
+  if (!erros.faltas && faltas >= 100) erros.faltas = "Precisa ser menor que 100%.";
+  const sessoesMes = sessoes * semanas / 12 * (1 - faltas / 100);
+  if (!Object.keys(erros).length && !(sessoesMes > 0)) erros[sessoes > 0 ? "semanas" : "sessoes"] = "Precisa ser maior que zero.";
+  for (const lista of Object.values(grupos)) for (const [id] of lista) {
+    $("e-" + id).textContent = erros[id] || "";
+    erros[id] ? $("w-" + id).setAttribute("aria-invalid", "true") : $("w-" + id).removeAttribute("aria-invalid");
+  }
+  if (Object.keys(erros).length) return null;
+  const liquido = 1 - imposto / 100;
+  return { custos, meta, imposto, liquido, sessoesMes,
+    custo: custos / sessoesMes,
+    minimo: arred5(custos / sessoesMes / liquido),
+    ideal: arred5((custos + meta) / sessoesMes / liquido) };
+}
+function mostraAtual() {
+  const out = $("atualOut"), preco = numero($("atual").value);
+  if (!ultima || preco === null) { out.textContent = ""; return; }
+  if (Number.isNaN(preco) || preco <= 0) { out.textContent = "Coloque um valor válido, ex.: 120."; return; }
+  const ganho = preco * ultima.sessoesMes * ultima.liquido - ultima.custos, dif = ganho - ultima.meta;
+  let t = ganho >= 0 ? `Cobrando ${reais(preco)}, você ganharia cerca de ${reais(ganho)} por mês, líquido. `
+                     : `Cobrando ${reais(preco)}, você teria prejuízo de cerca de ${reais(-ganho)} por mês. `;
+  t += Math.round(dif) === 0 ? "É exatamente a sua meta." : dif < 0 ? `Faltam ${reais(-dif)} por mês para a meta.` : `São ${reais(dif)} por mês acima da meta.`;
+  out.textContent = t;
+}
+function atualiza() {
+  const r = calcula();
+  if (!r) return;
+  ultima = r;
+  $("ideal").textContent = reais(r.ideal);
+  $("minimo").textContent = reais(r.minimo);
+  $("custo").textContent = reais(Math.ceil(r.custo));
+  $("idealSub").textContent = `com ${r.sessoesMes.toLocaleString("pt-BR", {maximumFractionDigits: 1})} sessões realizadas por mês`;
+  const impS = r.ideal * (1 - r.liquido), custoS = r.custos / r.sessoesMes, metaS = Math.max(r.ideal - impS - custoS, 0);
+  const partes = [["Custos", custoS, "var(--olive2)"], ["Imposto", impS, "var(--rose)"], ["Sua renda", metaS, "var(--gold)"]];
+  $("bar").innerHTML = partes.map(([, v, c]) => `<i style="width:${v / r.ideal * 100}%;background:${c}"></i>`).join("");
+  $("leg").innerHTML = partes.map(([n, v, c]) => `<span><b style="background:${c}"></b>${n}: ${reais(v)}</span>`).join("");
+  mostraAtual();
+}
+$("calc").addEventListener("input", atualiza);
+$("calc").addEventListener("submit", e => e.preventDefault());
+$("atual").addEventListener("input", mostraAtual);
+atualiza();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
